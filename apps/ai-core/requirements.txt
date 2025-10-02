@@ -1,0 +1,15 @@
+# Core FastAPI dependencies (working versions)
+fastapi
+uvicorn[standard]
+python-dotenv
+
+# Authentication dependencies
+PyJWT
+python-multipart
+
+# Database dependencies (for future steps)
+sqlalchemy
+alembic
+psycopg2-binary
+pymongo
+motor
