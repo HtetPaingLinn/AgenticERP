@@ -191,5 +191,13 @@ token.json
 token.json
 credentials.json
 
+# ML Models and large weights (use Git LFS or external storage for production)
+**/model_weights/
+*.joblib
+*.pkl
+*.h5
+*.pth
+*.bin
+
 # Alembic migrations (if not version controlled)
 alembic/versions/
