@@ -1,6 +1,20 @@
 // API service functions to connect frontend to FastAPI backend
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_FASTAPI_URL || 'http://localhost:8000';
+import type {
+  Customer,
+  CustomerStats,
+  Product,
+  ProductInventory,
+  ProductStats,
+  Order,
+  SalesStats,
+  TopProduct,
+  DashboardSummary,
+  GmailScanResponse,
+} from '@/types/api';
+
+// Use 127.0.0.1 instead of localhost to avoid IPv6 (::1) connection issues
+const API_BASE_URL = process.env.NEXT_PUBLIC_FASTAPI_URL || 'http://127.0.0.1:8000';
 
 // Generic API request function
 async function apiRequest<T>(
@@ -47,34 +61,34 @@ export const customerAPI = {
     if (params?.offset) searchParams.append('offset', params.offset.toString());
     
     const query = searchParams.toString();
-    return apiRequest<any[]>(`/customers/${query ? `?${query}` : ''}`);
+    return apiRequest<Customer[]>(`/customers/${query ? `?${query}` : ''}`);
   },
 
   getById: (id: number) => 
-    apiRequest<any>(`/customers/${id}`),
+    apiRequest<Customer>(`/customers/${id}`),
 
-  create: (customerData: any) =>
-    apiRequest<any>('/customers/', {
+  create: (customerData: Partial<Customer>) =>
+    apiRequest<Customer>('/customers/', {
       method: 'POST',
       body: JSON.stringify(customerData),
     }),
 
-  update: (id: number, customerData: any) =>
-    apiRequest<any>(`/customers/${id}`, {
+  update: (id: number, customerData: Partial<Customer>) =>
+    apiRequest<Customer>(`/customers/${id}`, {
       method: 'PUT',
       body: JSON.stringify(customerData),
     }),
 
   delete: (id: number) =>
-    apiRequest<any>(`/customers/${id}`, {
+    apiRequest<{ success: boolean }>(`/customers/${id}`, {
       method: 'DELETE',
     }),
 
   getStats: () =>
-    apiRequest<any>('/customers/stats/summary'),
+    apiRequest<CustomerStats>('/customers/stats/summary'),
 
   getOrders: (customerId: number) =>
-    apiRequest<any[]>(`/customers/${customerId}/orders`),
+    apiRequest<Order[]>(`/customers/${customerId}/orders`),
 };
 
 // Product API functions
@@ -96,43 +110,43 @@ export const productAPI = {
     if (params?.offset) searchParams.append('offset', params.offset.toString());
     
     const query = searchParams.toString();
-    return apiRequest<any[]>(`/products/${query ? `?${query}` : ''}`);
+    return apiRequest<Product[]>(`/products/${query ? `?${query}` : ''}`);
   },
 
   getById: (id: number) =>
-    apiRequest<any>(`/products/${id}`),
+    apiRequest<Product>(`/products/${id}`),
 
-  create: (productData: any) =>
-    apiRequest<any>('/products/', {
+  create: (productData: Partial<Product>) =>
+    apiRequest<Product>('/products/', {
       method: 'POST',
       body: JSON.stringify(productData),
     }),
 
-  update: (id: number, productData: any) =>
-    apiRequest<any>(`/products/${id}`, {
+  update: (id: number, productData: Partial<Product>) =>
+    apiRequest<Product>(`/products/${id}`, {
       method: 'PUT',
       body: JSON.stringify(productData),
     }),
 
   delete: (id: number) =>
-    apiRequest<any>(`/products/${id}`, {
+    apiRequest<{ success: boolean }>(`/products/${id}`, {
       method: 'DELETE',
     }),
 
   getInventory: (productId: number) =>
-    apiRequest<any>(`/products/${productId}/inventory`),
+    apiRequest<ProductInventory>(`/products/${productId}/inventory`),
 
-  updateInventory: (productId: number, inventoryData: any) =>
-    apiRequest<any>(`/products/${productId}/inventory`, {
+  updateInventory: (productId: number, inventoryData: Partial<ProductInventory>) =>
+    apiRequest<ProductInventory>(`/products/${productId}/inventory`, {
       method: 'PUT',
       body: JSON.stringify(inventoryData),
     }),
 
   getCategories: () =>
-    apiRequest<any[]>('/products/categories/list'),
+    apiRequest<string[]>('/products/categories/list'),
 
   getStats: () =>
-    apiRequest<any>('/products/stats/summary'),
+    apiRequest<ProductStats>('/products/stats/summary'),
 };
 
 // Sales API functions
@@ -154,46 +168,74 @@ export const salesAPI = {
     if (params?.offset) searchParams.append('offset', params.offset.toString());
     
     const query = searchParams.toString();
-    return apiRequest<any[]>(`/sales/orders${query ? `?${query}` : ''}`);
+    return apiRequest<Order[]>(`/sales/orders${query ? `?${query}` : ''}`);
   },
 
   getOrderById: (id: number) =>
-    apiRequest<any>(`/sales/orders/${id}`),
+    apiRequest<Order>(`/sales/orders/${id}`),
 
-  createOrder: (orderData: any) =>
-    apiRequest<any>('/sales/orders', {
+  createOrder: (orderData: Partial<Order>) =>
+    apiRequest<Order>('/sales/orders', {
       method: 'POST',
       body: JSON.stringify(orderData),
     }),
 
   updateOrderStatus: (id: number, status: string) =>
-    apiRequest<any>(`/sales/orders/${id}/status`, {
+    apiRequest<Order>(`/sales/orders/${id}/status`, {
       method: 'PUT',
       body: JSON.stringify({ status }),
     }),
 
   deleteOrder: (id: number) =>
-    apiRequest<any>(`/sales/orders/${id}`, {
+    apiRequest<{ success: boolean }>(`/sales/orders/${id}`, {
       method: 'DELETE',
     }),
 
   getStats: () =>
-    apiRequest<any>('/sales/stats/summary'),
+    apiRequest<SalesStats>('/sales/stats/summary'),
 
   getTopProducts: (limit?: number) => {
     const query = limit ? `?limit=${limit}` : '';
-    return apiRequest<any[]>(`/sales/reports/top-products${query}`);
+    return apiRequest<TopProduct[]>(`/sales/reports/top-products${query}`);
   },
 };
 
 // Dashboard API function
 export const dashboardAPI = {
   getSummary: () =>
-    apiRequest<any>('/erp/dashboard'),
+    apiRequest<DashboardSummary>('/erp/dashboard'),
 };
 
 // Generic error handler for React components
-export const handleAPIError = (error: any, fallbackMessage = 'An error occurred') => {
+// Gmail Agent API functions
+export const gmailAPI = {
+  scan: (num_emails: number = 10) =>
+    apiRequest<GmailScanResponse>('/gmail/scan', {
+      method: 'POST',
+      body: JSON.stringify({ num_emails }),
+    }),
+
+  chat: (message: string, session_id?: string) =>
+    apiRequest<{
+      success: boolean;
+      response: string;
+      data?: unknown[];
+      draft?: string;
+      message?: string;
+      session_id?: string;
+    }>('/gmail/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message, session_id }),
+    }),
+
+  generateDraft: (email_id: string) =>
+    apiRequest<{ draft: string }>(`/gmail/draft/${email_id}`, { method: 'POST' }),
+};
+
+export const handleAPIError = (error: unknown, fallbackMessage = 'An error occurred'): string => {
   console.error('API Error:', error);
-  return error.message || fallbackMessage;
+  if (error instanceof Error) {
+    return error.message || fallbackMessage;
+  }
+  return fallbackMessage;
 };

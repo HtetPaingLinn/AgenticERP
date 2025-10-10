@@ -1,0 +1,3 @@
+time="2025-10-09T21:54:57+06:30" level=warning msg="Found multiple config files with supported names: /Users/tc/Documents/competitions/ai_hackathon_AYAPay/AgenticERP/compose.yaml, /Users/tc/Documents/competitions/ai_hackathon_AYAPay/AgenticERP/docker-compose.yml"
+time="2025-10-09T21:54:57+06:30" level=warning msg="Using /Users/tc/Documents/competitions/ai_hackathon_AYAPay/AgenticERP/compose.yaml"
+empty compose file

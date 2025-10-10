@@ -1,4 +1,5 @@
-from sqlalchemy import Column, String, Decimal, DateTime, Integer, ForeignKey, Enum
+from sqlalchemy import Column, String, DateTime, Integer, ForeignKey, Enum
+from sqlalchemy.types import DECIMAL as Decimal
 from sqlalchemy.orm import relationship
 from .base import BaseModel
 import enum

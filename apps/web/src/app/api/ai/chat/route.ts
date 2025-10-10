@@ -2,13 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 
 // FastAPI server configuration
-const FASTAPI_BASE_URL = process.env.FASTAPI_URL || 'http://localhost:8000';
+// Function to get the FastAPI URL at runtime (not build time)
+function getBackendUrl(): string {
+  // For Docker: read from env at runtime using bracket notation to avoid webpack replacement
+  const env: Record<string, string | undefined> = typeof process !== 'undefined' ? (process.env as Record<string, string | undefined>) : {};
+  return env['FASTAPI_URL'] || env['NEXT_PUBLIC_FASTAPI_URL'] || 'http://ai-core:8000';
+}
 
 interface ChatRequest {
   message: string;
   session_id?: string;
   user_id?: number;
-  context?: Record<string, any>;
+  context?: Record<string, unknown>;
 }
 
 interface ChatResponse {
@@ -55,7 +60,8 @@ export async function POST(request: NextRequest) {
     };
 
     // Call FastAPI with authentication
-    const fastApiResponse = await fetch(`${FASTAPI_BASE_URL}/ai/chat`, {
+    const backendUrl = getBackendUrl();
+    const fastApiResponse = await fetch(`${backendUrl}/ai/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -104,7 +110,8 @@ export async function POST(request: NextRequest) {
 export async function GET() {
   try {
     // Check if FastAPI is available
-    const healthResponse = await fetch(`${FASTAPI_BASE_URL}/health`, {
+    const backendUrl = getBackendUrl();
+    const healthResponse = await fetch(`${backendUrl}/health`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
