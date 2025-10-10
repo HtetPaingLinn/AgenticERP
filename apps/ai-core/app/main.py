@@ -17,10 +17,11 @@ except ImportError:
         from db import test_connections, create_tables
     except ImportError:
         # Fallback - create minimal functions if db module fails
-        def test_connections():
+        def test_connections() -> bool:
             print("⚠️  Database module not loaded - using fallback")
             return True
-        def create_tables():
+
+        def create_tables() -> None:
             print("⚠️  Database tables not created - using fallback")
             pass
 

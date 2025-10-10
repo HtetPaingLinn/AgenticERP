@@ -215,6 +215,19 @@ export const gmailAPI = {
       body: JSON.stringify({ num_emails }),
     }),
 
+  chat: (message: string, session_id?: string) =>
+    apiRequest<{
+      success: boolean;
+      response: string;
+      data?: unknown[];
+      draft?: string;
+      message?: string;
+      session_id?: string;
+    }>('/gmail/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message, session_id }),
+    }),
+
   generateDraft: (email_id: string) =>
     apiRequest<{ draft: string }>(`/gmail/draft/${email_id}`, { method: 'POST' }),
 };

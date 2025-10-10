@@ -21,12 +21,6 @@ interface AnalyzedEmail {
   draft_reply: string;
 }
 
-interface GmailScanResponse {
-  success: boolean;
-  data?: AnalyzedEmail[];
-  message?: string;
-}
-
 interface Message {
   id: string;
   role: 'user' | 'assistant';
@@ -37,6 +31,7 @@ interface Message {
 export default function GmailAgentPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [sessionId, setSessionId] = useState<string>('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -59,25 +54,28 @@ export default function GmailAgentPage() {
     setIsLoading(true);
 
     try {
-      // Parse for scan command
-      const numMatch = userMessage.toLowerCase().match(/latest (\d+)/);
-      const numEmails = numMatch ? parseInt(numMatch[1], 10) : 10;
-
-      const response = await gmailAPI.scan(numEmails) as GmailScanResponse;
+      // Use the new chat endpoint for all messages
+      const response = await gmailAPI.chat(userMessage, sessionId);
 
       if (response.success) {
+        // Update session ID if provided
+        if (response.session_id) {
+          setSessionId(response.session_id);
+        }
+
+        // Create assistant message with conversational response
         const assistantMsg: Message = {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: `I scanned your latest ${numEmails} emails. Here's the analysis:`,
-          analyzedEmails: response.data,
+          content: response.response || response.message || 'Processed your request.',
+          analyzedEmails: response.data as AnalyzedEmail[] | undefined,
         };
         setMessages(prev => [...prev, assistantMsg]);
       } else {
         const errorMsg: Message = {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: `Sorry, I couldn't scan your emails. Error: ${response.message || 'Unknown error'}`,
+          content: `Sorry, I couldn't process your request. Error: ${response.message || 'Unknown error'}`,
         };
         setMessages(prev => [...prev, errorMsg]);
       }
@@ -116,7 +114,7 @@ export default function GmailAgentPage() {
   );
 
   const handleQuickScan = async (count: number) => {
-    await sendMessage(`scan my latest ${count} gmails`);
+    await sendMessage(`scan my latest ${count} gmail${count > 1 ? 's' : ''}`);
   };
 
   return (
