@@ -177,6 +177,14 @@ for router_module in erp_routers:
     app.include_router(router_module.router)
     print(f"✅ {router_module.router.prefix} router included")
 
+# Include Gmail router
+try:
+    from .routers import gmail_router
+    app.include_router(gmail_router.router)
+    print("✅ Gmail router included")
+except ImportError as e:
+    print(f"⚠️ Gmail router import failed: {e}")
+
 # Add ERP dashboard endpoint
 @app.get('/erp/dashboard')
 def erp_dashboard():

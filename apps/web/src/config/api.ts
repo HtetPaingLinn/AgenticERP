@@ -1,7 +1,7 @@
 // API Configuration for Agentic ERP
 export const API_CONFIG = {
   // FastAPI backend URL
-  FASTAPI_BASE_URL: process.env.FASTAPI_URL || 'http://localhost:8000',
+  FASTAPI_BASE_URL: process.env.NEXT_PUBLIC_FASTAPI_URL || 'http://localhost:8000',
   
   // API endpoints
   ENDPOINTS: {
