@@ -18,31 +18,78 @@ class GmailAgent(BaseAgent):
     def get_capabilities(self) -> list[str]:
         return ["gmail_scan", "email_analysis", "draft_reply"]
 
-    async def process_query(self, query: str, session_id: str = None, context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        if not session_id:
-            session_id = "default_session"
+    async def process_query(self, query: str, context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        session_id = context.get('session_id', 'default_session') if context else 'default_session'
         
         # Initialize session if new
         if session_id not in sessions:
             sessions[session_id] = {
                 'analyzed_emails': [],
                 'last_scan': None,
-                'chat_history': []
+                'chat_history': [],
+                'current_email': None  # Track focused email
             }
         
         session = sessions[session_id]
         
-        # Detect if this is a follow-up (e.g., reply/draft request)
-        is_followup = any(word in query.lower() for word in ['reply', 'draft', 'respond', 'better reply'])
+        query_lower = query.lower()
         
-        if is_followup and session['last_scan']:
-            # Use stored context from last scan
+        # Detect intent: scan, info about specific email, reply/draft, or general
+        is_scan = 'scan' in query_lower or re.search(r'(\d+)', query_lower)
+        is_info_query = any(word in query_lower for word in ['tell me more', 'about this email', 'details on', 'summarize this'])
+        is_reply_query = any(word in query_lower for word in ['reply', 'draft', 'respond', 'better reply'])
+        
+        # Check if query references a specific email (by subject/sender snippet)
+        email_ref_match = re.search(r'(?:"([^"]+)"|(\w+.*\w+))', query_lower)
+        referenced_subject = email_ref_match.group(1) or email_ref_match.group(2) if email_ref_match else ''
+        
+        if (is_info_query or is_reply_query or referenced_subject) and session['last_scan']:
+            # Use stored context; focus on matching or last email
             analyzed_emails = session['last_scan']['analyzed_emails']
-            num_emails = 1  # Focus on last email
-            message = "Using previous scan context for reply generation."
+            
+            # Find specific email if referenced
+            if referenced_subject:
+                target_email = next((e for e in analyzed_emails if referenced_subject in e['email']['subject'].lower() or referenced_subject in e['email']['sender'].lower()), analyzed_emails[-1])
+                session['current_email'] = target_email
+                analyzed_emails = [target_email]  # Focus response on this one
+                message = f"Found and analyzing specific email: {target_email['email']['subject'][:50]}..."
+            else:
+                # Default to last or current focused email
+                if session['current_email']:
+                    analyzed_emails = [session['current_email']]
+                    message = "Using focused email from session."
+                else:
+                    analyzed_emails = [analyzed_emails[-1]]
+                    message = "Using last scanned email from session."
+            
+            # For info queries, expand summary without generating draft
+            if is_info_query:
+                target = analyzed_emails[0]
+                expanded_info = self.get_email_details(target['email'], target['analysis'])
+                return {
+                    'success': True,
+                    'analyzed_emails': analyzed_emails,
+                    'expanded_info': expanded_info,
+                    'message': message,
+                    'session_id': session_id
+                }
+            
+            # For reply, generate/improve if low risk
+            if is_reply_query:
+                target = analyzed_emails[0]
+                if target['analysis'].get('risk_level') == 'low':
+                    if target.get('draft_reply') and 'skipped' not in str(target['draft_reply']):
+                        improved_reply = self.improve_reply(target['email'], target['analysis'], target['draft_reply'])
+                        target['draft_reply'] = improved_reply
+                        message = "Generated improved professional reply for the focused email."
+                    else:
+                        target['draft_reply'] = self.generate_response(target['email'], target['analysis'])
+                        message = "Generated new professional reply for the focused email."
+                else:
+                    message = "Cannot generate reply: High risk email. Review manually."
         else:
-            # Parse number of emails from query
-            num_match = re.search(r'(\d+)', query.lower())
+            # New scan
+            num_match = re.search(r'(\d+)', query_lower)
             num_emails = int(num_match.group(1)) if num_match else 10
             
             try:
@@ -65,31 +112,21 @@ class GmailAgent(BaseAgent):
                         'draft_reply': draft_reply
                     })
                 
-                # Store in session
+                # Store in session (focus on last for new scans)
                 session['last_scan'] = {
                     'analyzed_emails': analyzed_emails,
                     'num_processed': len(emails)
                 }
+                session['current_email'] = analyzed_emails[-1] if analyzed_emails else None
                 session['chat_history'].append({'query': query, 'response': analyzed_emails})
                 
-                message = f"Processed {len(emails)} emails successfully."
+                message = f"Scanned and processed {len(emails)} new emails. Focused on the latest."
             except Exception as e:
                 return {
                     'success': False,
                     'error': str(e),
                     'message': "Failed to process Gmail query."
                 }
-        
-        # For follow-up, generate/improve reply on last email if available
-        if is_followup and analyzed_emails:
-            last_email_data = analyzed_emails[-1]
-            if last_email_data['draft_reply'] and 'skipped' not in last_email_data['draft_reply']:
-                # Improve existing draft
-                improved_reply = self.improve_reply(last_email_data['email'], last_email_data['analysis'], last_email_data['draft_reply'])
-                last_email_data['draft_reply'] = improved_reply
-                message = "Generated improved professional reply based on previous scan."
-            else:
-                message = "Cannot generate reply: No safe email or draft available from previous scan."
         
         return {
             'success': True,
@@ -98,6 +135,25 @@ class GmailAgent(BaseAgent):
             'message': message,
             'session_id': session_id
         }
+
+    def get_email_details(self, email: Dict[str, str], analysis: Dict[str, Any]) -> str:
+        '''Generate detailed summary for informational queries.'''
+        body_preview = (email.get('body', '') or '')[:200]
+        details = f"""
+Email Details:
+- Subject: {email['subject']}
+- Sender: {email['sender']}
+- Preview: {body_preview}...
+
+Analysis:
+{analysis['summary']}
+Risk: {analysis['risk_level']} ({analysis['recommendation']})
+
+Key Points:
+- If low risk: Safe to engage.
+- If high risk: Potential phishing—do not click links or share info.
+"""
+        return details.strip()
 
     def generate_response(self, email: Dict[str, str], analysis: Dict[str, Any]) -> str:
         system_prompt = '''You are a professional email assistant. Generate a structured, polite, and concise email reply.
