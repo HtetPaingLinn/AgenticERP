@@ -14,10 +14,10 @@ psycopg2-binary
 pymongo
 motor
 
-# Gmail API dependencies
-google-api-python-client
-google-auth-oauthlib
-google-auth-httplib2
-
-# AI dependencies for OpenRouter
-openai
+# Data Agent
+pandas
+numpy
+scikit-learn
+joblib
+openpyxl
+xgboost

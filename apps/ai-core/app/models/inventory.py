@@ -1,5 +1,4 @@
-from sqlalchemy import Column, String, Integer, Text
-from sqlalchemy.types import DECIMAL as Decimal
+from sqlalchemy import Column, String, Decimal, Integer, Text
 from .base import BaseModel
 
 class InventoryItem(BaseModel):

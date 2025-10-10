@@ -5,7 +5,6 @@ import DashboardLayout from '@/components/layout/DashboardLayout';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { PERMISSIONS } from '@/types/auth';
 import { customerAPI, handleAPIError } from '@/services/api';
-import type { Customer as APICustomer } from '@/types/api';
 
 interface Customer {
   id: string;
@@ -233,13 +232,13 @@ function CustomersContent() {
       const data = await customerAPI.getAll();
       
       // Transform API data to match frontend interface
-      const transformedCustomers = data.map((customer: APICustomer) => ({
+      const transformedCustomers = data.map((customer: any) => ({
         id: customer.id.toString(),
         name: customer.name,
         email: customer.email,
-        phone: customer.phone || '',
-        company: customer.address || '', // Using address as company for now
-        status: customer.status as 'active' | 'inactive' | 'pending',
+        phone: customer.phone,
+        company: customer.address, // Using address as company for now
+        status: customer.status,
         totalOrders: 0, // Will be populated from orders API
         totalSpent: 0, // Will be populated from orders API
         lastOrder: '',
@@ -308,9 +307,9 @@ function CustomersContent() {
           id: newCustomer.id.toString(),
           name: newCustomer.name,
           email: newCustomer.email,
-          phone: newCustomer.phone || '',
-          company: newCustomer.address || '',
-          status: newCustomer.status as 'active' | 'inactive' | 'pending',
+          phone: newCustomer.phone,
+          company: newCustomer.address,
+          status: newCustomer.status,
           totalOrders: 0,
           totalSpent: 0,
           lastOrder: '',

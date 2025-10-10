@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 
-// Use 127.0.0.1 instead of localhost to avoid IPv6 (::1) connection issues
-const FASTAPI_BASE_URL = process.env.FASTAPI_URL || 'http://127.0.0.1:8000';
+const FASTAPI_BASE_URL = process.env.FASTAPI_URL || 'http://localhost:8000';
 
 interface AIStatus {
   status: string;

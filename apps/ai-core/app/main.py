@@ -2,9 +2,6 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import sys
 import os
-from dotenv import load_dotenv
-
-load_dotenv()
 
 # Add the app directory to Python path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,11 +14,10 @@ except ImportError:
         from db import test_connections, create_tables
     except ImportError:
         # Fallback - create minimal functions if db module fails
-        def test_connections() -> bool:
+        def test_connections():
             print("⚠️  Database module not loaded - using fallback")
             return True
-
-        def create_tables() -> None:
+        def create_tables():
             print("⚠️  Database tables not created - using fallback")
             pass
 
@@ -141,7 +137,13 @@ app = FastAPI(
 # Add CORS middleware for Next.js integration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:3001"],  # Next.js ports
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:3001",
+        "http://0.0.0.0:3000",
+    ],  # Next.js dev ports and host aliases
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -176,18 +178,18 @@ if auth_router:
 else:
     print("❌ Auth router not available")
 
+# Data Agent router
+try:
+    from .routers import data_agent
+    app.include_router(data_agent.router)
+    print("✅ Data Agent router included")
+except Exception as e:
+    print(f"⚠️ Failed to include Data Agent router: {e}")
+
 # Include ERP routers
 for router_module in erp_routers:
     app.include_router(router_module.router)
     print(f"✅ {router_module.router.prefix} router included")
-
-# Include Gmail router
-try:
-    from .routers import gmail_router
-    app.include_router(gmail_router.router)
-    print("✅ Gmail router included")
-except ImportError as e:
-    print(f"⚠️ Gmail router import failed: {e}")
 
 # Add ERP dashboard endpoint
 @app.get('/erp/dashboard')
