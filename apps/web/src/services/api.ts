@@ -13,7 +13,8 @@ import type {
   GmailScanResponse,
 } from '@/types/api';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_FASTAPI_URL || 'http://localhost:8000';
+// Use 127.0.0.1 instead of localhost to avoid IPv6 (::1) connection issues
+const API_BASE_URL = process.env.NEXT_PUBLIC_FASTAPI_URL || 'http://127.0.0.1:8000';
 
 // Generic API request function
 async function apiRequest<T>(

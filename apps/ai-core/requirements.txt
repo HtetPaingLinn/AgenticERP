@@ -21,3 +21,7 @@ google-auth-httplib2
 
 # AI dependencies for OpenRouter
 openai
+
+# ML dependencies for phishing detection
+scikit-learn
+joblib

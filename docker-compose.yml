@@ -55,11 +55,16 @@ services:
     build:
       context: ./apps/web
       dockerfile: Dockerfile
+      args:
+        FASTAPI_URL: http://ai-core:8000
     restart: always
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_FASTAPI_URL=http://ai-core:8000
+      # NEXT_PUBLIC_* is for client-side (browser) - uses localhost since it runs in browser
+      - NEXT_PUBLIC_FASTAPI_URL=http://127.0.0.1:8000
+      # FASTAPI_URL is for server-side API routes - uses Docker service name
+      - FASTAPI_URL=http://ai-core:8000
       - NODE_ENV=production
     depends_on:
       - ai-core
