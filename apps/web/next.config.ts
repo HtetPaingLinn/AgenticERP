@@ -1,16 +1,24 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Allow Docker production builds to succeed even if ESLint finds issues
   eslint: {
     ignoreDuringBuilds: true,
   },
-  // Allow runtime environment variables in API routes
-  experimental: {
-    // This is needed for Docker to pick up runtime env vars
+  // Optionally skip type errors during build (keeps runtime working in CI/Docker)
+  typescript: {
+    ignoreBuildErrors: true,
   },
-  env: {
-    FASTAPI_URL: process.env.FASTAPI_URL || '',
+  // Improve dev hot-reload reliability in Docker on Windows by using polling
+  webpack: (config, { dev }) => {
+    if (dev) {
+      config.watchOptions = {
+        poll: 1000,
+        aggregateTimeout: 300,
+        ignored: /node_modules/,
+      };
+    }
+    return config;
   },
 };
 

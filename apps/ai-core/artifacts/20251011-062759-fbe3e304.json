@@ -1,0 +1,1 @@
+{"model_id": "20251011-062759-fbe3e304", "problem": "regression", "target_col": "sale_price", "best_model": "RandomForestRegressor", "created_datetime_features": {"sale_date": ["sale_date_year", "sale_date_month", "sale_date_dow", "sale_date_is_weekend"]}, "created_at": "2025-10-11T06:27:59.440685Z"}

@@ -79,6 +79,12 @@ const sidebarItems: SidebarItem[] = [
     href: '/command-cockpit',
   },
   {
+    id: 'data-agent',
+    label: 'Data Agent',
+    icon: '🕵️',
+    href: '/data-agent',
+  },
+  {
     id: 'gmail',
     label: 'Gmail Agent',
     icon: '📧',
@@ -87,7 +93,7 @@ const sidebarItems: SidebarItem[] = [
   {
     id: 'analytics',
     label: 'Analytics',
-    icon: '📊',
+    icon: '📈',
     href: '/analytics',
   },
   {
