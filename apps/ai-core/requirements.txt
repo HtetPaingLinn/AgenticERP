@@ -13,3 +13,11 @@ alembic
 psycopg2-binary
 pymongo
 motor
+
+# Data Agent
+pandas
+numpy
+scikit-learn
+joblib
+openpyxl
+xgboost

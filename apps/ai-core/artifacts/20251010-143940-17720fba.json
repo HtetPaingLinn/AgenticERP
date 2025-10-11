@@ -1,0 +1,1 @@
+{"model_id": "20251010-143940-17720fba", "problem": "regression", "target_col": "spend", "best_model": "XGBRegressor", "created_datetime_features": {}, "created_at": "2025-10-10T14:39:40.621992Z"}

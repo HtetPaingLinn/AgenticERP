@@ -137,7 +137,13 @@ app = FastAPI(
 # Add CORS middleware for Next.js integration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:3001"],  # Next.js ports
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:3001",
+        "http://0.0.0.0:3000",
+    ],  # Next.js dev ports and host aliases
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -171,6 +177,14 @@ if auth_router:
     print("✅ Auth router included in FastAPI app")
 else:
     print("❌ Auth router not available")
+
+# Data Agent router
+try:
+    from .routers import data_agent
+    app.include_router(data_agent.router)
+    print("✅ Data Agent router included")
+except Exception as e:
+    print(f"⚠️ Failed to include Data Agent router: {e}")
 
 # Include ERP routers
 for router_module in erp_routers:
