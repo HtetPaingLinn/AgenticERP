@@ -54,6 +54,8 @@ services:
     build:
       context: ./apps/web
       dockerfile: Dockerfile
+      args:
+        FASTAPI_URL: http://ai-core:8000
     restart: always
     ports:
       - "3000:3000"

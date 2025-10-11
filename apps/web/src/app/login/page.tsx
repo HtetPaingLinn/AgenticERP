@@ -3,7 +3,6 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { UserRole } from '@/types/auth';
 
 function LoginContent() {
   const [username, setUsername] = useState('');
@@ -64,7 +63,7 @@ function LoginContent() {
           <h2 className="mt-6 text-2xl font-bold text-gray-900">
             Sign in to your account
           </h2>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-gray-600">
             Access the AI-powered Command Cockpit
           </p>
         </div>

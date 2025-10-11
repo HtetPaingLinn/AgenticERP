@@ -11,6 +11,10 @@ RUN npm ci
 # Copy application files
 COPY . .
 
+# Set build-time environment variable for Next.js
+ARG FASTAPI_URL=http://ai-core:8000
+ENV FASTAPI_URL=$FASTAPI_URL
+
 # Build the Next.js application
 RUN npm run build
 

@@ -85,6 +85,12 @@ const sidebarItems: SidebarItem[] = [
     href: '/data-agent',
   },
   {
+    id: 'gmail',
+    label: 'Gmail Agent',
+    icon: '📧',
+    href: '/gmail',
+  },
+  {
     id: 'analytics',
     label: 'Analytics',
     icon: '📈',

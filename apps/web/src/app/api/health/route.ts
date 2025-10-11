@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
-const FASTAPI_BASE_URL = process.env.FASTAPI_URL || process.env.NEXT_PUBLIC_FASTAPI_URL || 'http://localhost:8000';
+// For Docker: use service name 'ai-core', for local dev: use 127.0.0.1
+const FASTAPI_BASE_URL = process.env.FASTAPI_URL || 'http://127.0.0.1:8000';
 
 export async function GET() {
   try {

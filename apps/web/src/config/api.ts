@@ -1,7 +1,8 @@
 // API Configuration for Agentic ERP
 export const API_CONFIG = {
   // FastAPI backend URL
-  FASTAPI_BASE_URL: process.env.FASTAPI_URL || 'http://localhost:8000',
+  // Use 127.0.0.1 instead of localhost to avoid IPv6 (::1) connection issues
+  FASTAPI_BASE_URL: process.env.NEXT_PUBLIC_FASTAPI_URL || 'http://127.0.0.1:8000',
   
   // API endpoints
   ENDPOINTS: {

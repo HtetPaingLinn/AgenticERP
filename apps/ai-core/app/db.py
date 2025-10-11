@@ -1,5 +1,5 @@
 import os
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 from pymongo import MongoClient
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -9,30 +9,26 @@ from .models.base import Base
 # Load environment variables
 load_dotenv()
 
-# PostgreSQL Configuration
-POSTGRES_USER = os.getenv("POSTGRES_USER", "erp_user")
-POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "password")
-POSTGRES_HOST = os.getenv("POSTGRES_HOST", "localhost")
-POSTGRES_PORT = os.getenv("POSTGRES_PORT", "5432")
-POSTGRES_DB = os.getenv("POSTGRES_DB", "erpdb")
+# Use DATABASE_URL if provided, fallback to individual vars
+database_url = os.getenv("DATABASE_URL")
+if not database_url:
+    POSTGRES_USER = os.getenv("POSTGRES_USER", "erp_user")
+    POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "password")
+    POSTGRES_HOST = os.getenv("POSTGRES_HOST", "postgres")
+    POSTGRES_PORT = os.getenv("POSTGRES_PORT", "5432")
+    POSTGRES_DB = os.getenv("POSTGRES_DB", "erpdb")
+    database_url = f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
 
-POSTGRES_URL = f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
-
-# MongoDB Configuration
-MONGO_HOST = os.getenv("MONGO_HOST", "localhost")
-MONGO_PORT = int(os.getenv("MONGO_PORT", "27017"))
-MONGO_DB = os.getenv("MONGO_DB", "erp_mongo")
-
-# PostgreSQL Engine and Session
-engine = create_engine(POSTGRES_URL)
+engine = create_engine(database_url)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# MongoDB Clients
-mongo_client = MongoClient(f"mongodb://{MONGO_HOST}:{MONGO_PORT}")
+# Use MONGO_URL if provided, fallback to individual vars
+MONGO_DB = os.getenv("MONGO_DB", "erpdb")
+mongo_url = os.getenv("MONGO_URL", f"mongodb://mongo:{27017}/{MONGO_DB}")
+mongo_client = MongoClient(mongo_url)
 mongo_db = mongo_client[MONGO_DB]
 
-# Async MongoDB Client for FastAPI
-async_mongo_client = AsyncIOMotorClient(f"mongodb://{MONGO_HOST}:{MONGO_PORT}")
+async_mongo_client = AsyncIOMotorClient(mongo_url)
 async_mongo_db = async_mongo_client[MONGO_DB]
 
 # Collections
@@ -69,7 +65,7 @@ def test_connections():
     try:
         # Test PostgreSQL
         with engine.connect() as conn:
-            result = conn.execute("SELECT 1")
+            result = conn.execute(text("SELECT 1"))
             print("✅ PostgreSQL connection successful")
         
         # Test MongoDB

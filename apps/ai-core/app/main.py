@@ -2,6 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import sys
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Add the app directory to Python path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,10 +17,11 @@ except ImportError:
         from db import test_connections, create_tables
     except ImportError:
         # Fallback - create minimal functions if db module fails
-        def test_connections():
+        def test_connections() -> bool:
             print("⚠️  Database module not loaded - using fallback")
             return True
-        def create_tables():
+
+        def create_tables() -> None:
             print("⚠️  Database tables not created - using fallback")
             pass
 
@@ -190,6 +194,14 @@ except Exception as e:
 for router_module in erp_routers:
     app.include_router(router_module.router)
     print(f"✅ {router_module.router.prefix} router included")
+
+# Include Gmail router
+try:
+    from .routers import gmail_router
+    app.include_router(gmail_router.router)
+    print("✅ Gmail router included")
+except ImportError as e:
+    print(f"⚠️ Gmail router import failed: {e}")
 
 # Add ERP dashboard endpoint
 @app.get('/erp/dashboard')
